@@ -11,3 +11,9 @@ Chord name finder
 
 Circle of fifth
 <img width="1039" height="1061" alt="image" src="https://github.com/user-attachments/assets/8384f689-23cc-4957-b944-c69cda3e7baf" />
+
+
+
+Installaton: Just actuvate plugin
+
+Usage: Press note button on ribbon
