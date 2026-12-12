@@ -1,0 +1,20 @@
+# Music Companion — custom (non-standard) fingerings
+#
+# Fingerings are computed automatically by the plugin.
+# Add lines here ONLY to override the computed ones with your own shapes.
+#
+# Format (one chord per line):
+#   instrument | tuning | chord | frets
+#
+#   instrument : ukulele | guitar
+#   tuning     : tuning name exactly as shown in the plugin, e.g. Standard (GCEA)
+#   chord      : root + type, e.g. C, Am, F#m7, Bb, Gsus4
+#   frets      : one character per string, LEFT to RIGHT = from the 1st (thinnest) string
+#                 0-9 = fret number, a/b/c = fret 10/11/12, x = muted string
+#
+# Custom fingerings are shown first in the Reference (marked "custom").
+# The file is re-read every time the Chord reference view is opened.
+#
+# Examples:
+ukulele | Baritone (DGBE) | Bm | 2340
+guitar | Standard (EADGBE) | C | 01023x

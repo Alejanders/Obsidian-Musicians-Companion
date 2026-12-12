@@ -1,0 +1,9 @@
+{
+	"id": "music-companion",
+	"name": "Music Companion",
+	"version": "1.0.0",
+	"minAppVersion": "0.15.0",
+	"description": "Musucian's helper 1.0",
+	"author": "Alejanders",
+	"isDesktopOnly": false
+}
