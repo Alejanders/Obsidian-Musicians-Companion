@@ -1,7 +1,7 @@
 {
 	"id": "music-companion",
 	"name": "Music Companion",
-	"version": "1.0.1.",
+	"version": "1.0.1",
 	"minAppVersion": "0.15.0",
 	"description": "Musician's helper: Guitar and ukulele chords, cicrcle of 5th 1.0.",
 	"author": "Alejanders",
