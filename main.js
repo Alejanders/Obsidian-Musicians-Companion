@@ -265,7 +265,7 @@ class MusicSettingTab extends PluginSettingTab {
     display() {
         const { containerEl } = this;
         containerEl.empty();
-        containerEl.createEl('h2', { text: 'Music Companion' });
+        containerEl.createEl('h2', { text: "Musician's Companion" });
 
         new Setting(containerEl)
             .setName('Default instrument')
@@ -517,7 +517,7 @@ class ChordView extends ItemView {
         this.tuningIdx = this.clampTuningIdx(st.tunings[this.instrument] || 0);
         if (this.body) this.renderBody();
     }
-    getDisplayText() { return 'Music Companion'; }
+    getDisplayText() { return "Musician's Companion"; }
     getViewType() { return 'chord-companion-view'; }
     get tuning() { return TUNINGS[this.instrument][this.tuningIdx]; }
 
@@ -538,7 +538,7 @@ class ChordView extends ItemView {
         c.empty();
         c.addClass('mc-view');
 
-        c.createEl('div', { cls: 'mc-title', text: 'Music Companion' });
+        c.createEl('div', { cls: 'mc-title', text: "Musician's Companion" });
 
         const seg = c.createDiv({ cls: 'mc-seg' });
         this.refBtn = seg.createEl('button', { text: 'Reference' });
@@ -811,7 +811,7 @@ module.exports = class MusicCompanionPlugin extends Plugin {
             callback: () => this.activateView('ref')
         });
 
-        this.addRibbonIcon('music', 'Open Music Companion', () => this.activateView());
+        this.addRibbonIcon('music', "Open Musician's Companion", () => this.activateView());
 
         // Close legacy leaves of the old separate circle view, if any remain
         this.app.workspace.onLayoutReady(() => {
@@ -831,7 +831,7 @@ module.exports = class MusicCompanionPlugin extends Plugin {
         await this.saveData(this.settings);
     }
 
-    // Apply new settings to all open Music Companion tabs
+    // Apply new settings to all open Musician's Companion tabs
     refreshViews() {
         this.app.workspace.getLeavesOfType('chord-companion-view').forEach(l => {
             const v = l.view;

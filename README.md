@@ -1,4 +1,4 @@
-# Music Companion
+# Musician's Companion
 
 An interactive music-theory companion for [Obsidian](https://obsidian.md) — a circle of fifths, a chord dictionary and a chord identifier for **ukulele** and **guitar**, in a single tab.
 
@@ -27,10 +27,10 @@ The plugin is plain JavaScript — no build step required.
    <your-vault>/.obsidian/plugins/music-companion/
    ```
 
-2. Restart Obsidian, then enable **Music Companion** in
+2. Restart Obsidian, then enable **Musician's Companion** in
    *Settings → Community plugins*.
 3. Open it from the ribbon icon or the command palette
-   (**"Open Music Companion"** commands).
+   (**Open circle of fifths** / **Open chord reference**).
 
 ## Opening the plugin
 
@@ -68,7 +68,7 @@ The plugin lives in a single tab with three modes: **Reference | Identifier | Ci
 
 ## Configuration
 
-Settings → Music Companion:
+Settings → Musician's Companion:
 
 | Setting | Description |
 | --- | --- |
