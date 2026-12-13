@@ -668,6 +668,7 @@ class ChordView extends ItemView {
             this.muted[si] = !this.muted[si];
             if (this.muted[si]) this.pressed[si] = null;
             this.renderIdGrid();
+            this.updateIdentify();
         };
 
         this.renderIdGrid();

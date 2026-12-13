@@ -32,6 +32,15 @@ The plugin is plain JavaScript — no build step required.
 3. Open it from the ribbon icon or the command palette
    (**"Open Music Companion"** commands).
 
+## Opening the plugin
+
+Click the **♪ icon** on the left ribbon, or press `Ctrl/Cmd + P`, type *"music"* and pick a command — the tab opens right in the mode you chose:
+
+- **Open circle of fifths** — opens the tab in the *Circle* mode;
+- **Open chord reference** — opens the tab in the *Reference* mode.
+
+The tab is single and persistent: if it is already open, the commands just switch it to the right mode.
+
 ## Usage
 
 The plugin lives in a single tab with three modes: **Reference | Identifier | Circle**.
