@@ -1,5 +1,5 @@
 {
-  "instrument": "guitar",
+  "instrument": "ukulele",
   "tunings": {
     "ukulele": 1,
     "guitar": 0
@@ -8,7 +8,7 @@
     "noMutes": false,
     "noInteriorMutes": false,
     "maxSpan": 4,
-    "minSounding": 0,
+    "minSounding": 6,
     "maxFret": 14
   }
 }

@@ -52,7 +52,7 @@ function generateVoicings(tuning, target, filters) {
     for (let base = 0; base <= 12; base++) {
         const options = tuning.map(() => {
             const list = ['x', 0];
-            for (let f = base; f <= Math.min(base + span, maxFret); f++) list.push(f);
+            for (let f = base; f <= Math.min(base + span - 1, maxFret); f++) list.push(f);
             return list;
         });
         const cur = new Array(n).fill('x');
@@ -71,7 +71,9 @@ function generateVoicings(tuning, target, filters) {
                 seen.add(key);
                 const mn = ft.length ? Math.min(...ft) : 0;
                 const mx = ft.length ? Math.max(...ft) : 0;
-                if (mx - mn > span) return;
+                // span counts the frets a shape covers (span 4 = e.g. frets 2..5),
+                // so frets 2..6 cover five frets and must be rejected at span 4
+                if (mx - mn + 1 > span) return;
                 let mutePenalty = 0, opens = 0;
                 const mutedIdx = [], soundIdx = [];
                 cur.forEach((f, idx) => {
@@ -98,10 +100,33 @@ function generateVoicings(tuning, target, filters) {
 }
 
 function assignFingers(frets) {
-    const distinct = [...new Set(frets.filter(f => f !== 'x' && f > 0))].sort((a, b) => a - b);
-    if (distinct.length > 4) return null;
-    const map = {}; distinct.forEach((f, i) => map[f] = i + 1);
-    return frets.map(f => f === 'x' ? null : (f === 0 ? 0 : map[f]));
+    // One finger per fret position, lowest fret = index finger. Strings sharing
+    // a fret get the same finger (a small barre) only when every string between
+    // them is pressed at that fret or higher — otherwise one finger cannot hold
+    // both, and they are given separate fingers.
+    const canBarre = (fret, a, b) => {
+        for (let k = a + 1; k < b; k++) {
+            if (frets[k] === 'x' || frets[k] < fret) return false;
+        }
+        return true;
+    };
+    const byFret = {};
+    frets.forEach((f, i) => { if (f !== 'x' && f > 0) (byFret[f] = byFret[f] || []).push(i); });
+    const fingers = frets.map(f => f === 'x' ? null : (f === 0 ? 0 : null));
+    let next = 1;
+    for (const fret of Object.keys(byFret).map(Number).sort((a, b) => a - b)) {
+        const idxs = byFret[fret];
+        let runStart = 0;
+        for (let r = 1; r <= idxs.length; r++) {
+            if (r === idxs.length || !canBarre(fret, idxs[runStart], idxs[r])) {
+                if (next > 4) return null; // more fingers than a hand has
+                for (let t = runStart; t < r; t++) fingers[idxs[t]] = next;
+                next++;
+                runStart = r;
+            }
+        }
+    }
+    return fingers;
 }
 
 // Diagram window: start at the nut if the shape fits in the first four frets,
@@ -114,9 +139,13 @@ function diagramStart(frets) {
 }
 
 function chordDiagramSVG(frets, fingers, stringNotes) {
-    const nS = frets.length, nF = 4, sw = 26, fh = 30, padL = 24, padT = 34;
-    const w = padL + (nS - 1) * sw + 24, h = padT + nF * fh + (stringNotes ? 16 : 10);
+    const nS = frets.length, sw = 26, fh = 30, padL = 30, padT = 34;
+    const pressed = frets.filter(f => f !== 'x' && f > 0);
     const start = diagramStart(frets);
+    // The window grows beyond four rows when the fingering spans more frets,
+    // so every pressed fret stays inside the diagram — no dot is ever dropped.
+    const nF = Math.max(4, pressed.length ? Math.max(...pressed) - start + 1 : 4);
+    const w = padL + (nS - 1) * sw + 24, h = padT + nF * fh + (stringNotes ? 16 : 10);
     let s = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">`;
     for (let i = 0; i < nS; i++) {
         const x = padL + i * sw;
@@ -129,17 +158,30 @@ function chordDiagramSVG(frets, fingers, stringNotes) {
         const thick = (j === 0 && start === 1) ? 5 : 1.2;
         s += `<line x1="${padL - 8}" y1="${y}" x2="${padL + (nS - 1) * sw + 8}" y2="${y}" stroke="var(--text-muted)" stroke-width="${thick}"/>`;
     }
-    if (start > 1) s += `<text x="${padL - 18}" y="${padT + fh * 0.75}" font-size="10" fill="var(--text-faint)" font-family="Arial">${start}</text>`;
+    // Fret numbers on the left: the first row when shifted, and every row once
+    // the window grew past four frets so the higher positions stay readable
+    if (start > 1) {
+        for (let j = 0; j < nF; j++) {
+            if (j === 0 || nF > 4)
+                s += `<text x="${padL - 18}" y="${padT + j * fh + fh * 0.75}" font-size="10" fill="var(--text-faint)" font-family="Arial">${start + j}</text>`;
+        }
+    }
     for (let i = 0; i < nS; i++) {
         const x = padL + i * sw;
         if (frets[i] === 'x') s += `<text x="${x}" y="${padT - 8}" text-anchor="middle" font-size="13" fill="var(--text-error)" font-family="Arial">×</text>`;
         else if (frets[i] === 0) s += `<circle cx="${x}" cy="${padT - 13}" r="4.5" fill="none" stroke="var(--text-muted)" stroke-width="1.5"/>`;
         else {
             const row = frets[i] - start;
-            if (row < 0 || row >= nF) continue;
+            if (row < 0 || row >= nF) continue; // unreachable: the window always fits
             const y = padT + (row + 0.5) * fh;
             s += `<circle cx="${x}" cy="${y}" r="9" fill="var(--text-normal)"/>`;
-            if (fingers && fingers[i]) s += `<text x="${x}" y="${y + 3.5}" text-anchor="middle" font-size="10" fill="var(--background-primary)" font-family="Arial">${fingers[i]}</text>`;
+            // Note name inside the dot (falls back to the finger number when
+            // per-string notes are unavailable)
+            const label = (stringNotes && stringNotes[i] != null) ? stringNotes[i] : ((fingers && fingers[i]) ? fingers[i] : '');
+            if (label) {
+                const fs = String(label).length > 1 ? 8 : 10;
+                s += `<text x="${x}" y="${y + (fs === 10 ? 3.5 : 3)}" text-anchor="middle" font-size="${fs}" fill="var(--background-primary)" font-family="Arial">${label}</text>`;
+            }
         }
     }
     if (stringNotes) {
@@ -598,7 +640,8 @@ class ChordView extends ItemView {
         const type = CHORD_TYPES[this.typeIdx];
         const pcs = chordPcs(this.root, type);
         const name = NOTES[this.root] + type.suffix;
-        const stringNotes = this.tuning.pcs.map(p => NOTES[p]);
+        // Actual sounding note per string for a given fingering ('×' = muted)
+        const notesFor = (frets) => frets.map((f, i) => f === 'x' ? '×' : NOTES[(this.tuning.pcs[i] + f) % 12]);
         this.refResults.empty();
         const head = this.refResults.createDiv();
         head.style.cssText = 'margin-bottom:12px;';
@@ -619,7 +662,7 @@ class ChordView extends ItemView {
             const start = diagramStart(cu.frets);
             const card = wrap.createDiv({ cls: 'mc-card' });
             card.innerHTML = `<div class="mc-card-name">${name}${start > 1 ? ` <span class="mc-fret-label">· fret ${start}</span>` : ''}</div>`
-                + chordDiagramSVG(cu.frets, fingers, stringNotes);
+                + chordDiagramSVG(cu.frets, fingers, notesFor(cu.frets));
         });
 
         const voicings = generateVoicings(this.tuning.pcs, pcs, this.plugin.settings.filters)
@@ -633,7 +676,7 @@ class ChordView extends ItemView {
             const fingers = assignFingers(v.frets);
             const card = wrap.createDiv({ cls: 'mc-card' });
             card.innerHTML = `<div class="mc-card-name">${name}${start > 1 ? ` <span class="mc-fret-label">· fret ${start}</span>` : ''}</div>`
-                + chordDiagramSVG(v.frets, fingers, stringNotes);
+                + chordDiagramSVG(v.frets, fingers, notesFor(v.frets));
         });
     }
 
