@@ -255,7 +255,10 @@ function parseCustomChords(txt) {
 
 /* ==================== SHARED STYLES ==================== */
 function injectStyles() {
-    if (document.getElementById('mc-styles')) return;
+    // Replace any previously injected style block so CSS updates take effect
+    // after a plugin reload without restarting the whole app
+    const stale = document.getElementById('mc-styles');
+    if (stale) stale.remove();
     const st = document.createElement('style');
     st.id = 'mc-styles';
     st.textContent = `
@@ -292,6 +295,7 @@ function injectStyles() {
         .mc-cell.mc-head:hover { color: var(--text-faint); }
         .mc-cell.mc-toggle { border-style: dashed; }
         .mc-cell.mc-toggle.mc-on { background: var(--text-error); border-color: var(--text-error); }
+        .mc-cell.mc-toggle.mc-open { border-style: solid; border-width: 1.5px; border-color: var(--interactive-accent); color: var(--text-normal); font-weight: 600; }
         .mc-strlbl { width: 36px; text-align: center; font-size: 10px; color: var(--text-muted); flex: 0 0 36px; }
         .mc-group { color: var(--text-faint); font-size: 0.75em; text-transform: uppercase; letter-spacing: .07em; margin: 10px 0 4px; }
         .mc-sector { cursor: pointer; transition: filter .15s, fill .25s; }
@@ -691,7 +695,7 @@ class ChordView extends ItemView {
 
 
         body.createDiv({
-            text: 'Rows are numbered like tablature: 1 = thinnest string. Click a fret to press the string, click again to release. Column 0 toggles open / muted string. Unmatched chords are retried without open strings.',
+            text: 'Rows are numbered like tablature: 1 = thinnest string. Click a fret to press the string, click again to release. Column 0 toggles open / muted; the accent outline marks a sounding open string. Unmatched chords are retried without open strings.',
             cls: 'mc-hint'
         });
 
@@ -703,6 +707,7 @@ class ChordView extends ItemView {
         this.idResult.style.marginTop = '12px';
 
         window.mcPress = (si, f) => {
+            this.muted[si] = false; // pressing a fret always un-mutes the string
             this.pressed[si] = this.pressed[si] === f ? null : f;
             this.renderIdGrid();
             this.updateIdentify();
@@ -739,15 +744,20 @@ class ChordView extends ItemView {
             const row = wrap.createDiv();
             row.style.cssText = 'display:flex; gap:3px; margin-bottom:4px; align-items:center;';
 
-            row.createSpan({ text: strNum + '·' + NOTES[this.tuning.pcs[si]], cls: 'mc-strlbl' });
+            row.createSpan({ text: String(strNum), cls: 'mc-strlbl' });
 
-            const tgl = row.createSpan({ text: this.muted[si] ? '×' : '○' });
-            tgl.className = 'mc-cell mc-toggle' + (this.muted[si] ? ' mc-on' : '');
+            // The 0-column toggle: '×' when muted, the open note otherwise —
+            // outlined with the accent color while the string actually sounds open
+            const isOpen = !this.muted[si] && !this.pressed[si];
+            const tgl = row.createSpan({ text: this.muted[si] ? '×' : NOTES[this.tuning.pcs[si]] });
+            tgl.className = 'mc-cell mc-toggle' + (this.muted[si] ? ' mc-on' : (isOpen ? ' mc-open' : ''));
             tgl.onclick = () => window.mcToggle(si);
 
             for (let f = 1; f <= 12; f++) {
                 const on = this.pressed[si] === f;
-                const cell = row.createSpan({ text: on ? String(f) : '' });
+                // Pressed cells show the sounding note instead of the fret number
+                // (the column position still tells the fret, as in the header)
+                const cell = row.createSpan({ text: on ? NOTES[(this.tuning.pcs[si] + f) % 12] : '' });
                 cell.className = 'mc-cell' + (on ? ' mc-on' : '');
                 cell.onclick = () => window.mcPress(si, f);
             }

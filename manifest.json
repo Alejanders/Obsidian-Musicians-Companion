@@ -1,7 +1,7 @@
 {
 	"id": "musicians-companion",
-	"name": "Musicians Companion 1.0.10",
-	"version": "1.0.10",
+	"name": "Musicians Companion 1.0.11",
+	"version": "1.0.11",
 	"minAppVersion": "0.15.0",
 	"description": "Musician's helper: Guitar and ukulele chord library & identifier, cicrcle of 5th.",
 	"author": "Alejanders",
