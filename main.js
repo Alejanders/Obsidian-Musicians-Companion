@@ -401,19 +401,24 @@ const MAJOR_DATA = {
     'A#': { I:'A#', ii:'Cm',  iii:'Dm',  IV:'D#', V:'F',  vi:'Gm',  vii:'A'  },
     'F':  { I:'F',  ii:'Gm',  iii:'Am',  IV:'A#', V:'C',  vi:'Dm',  vii:'E'  },
 };
+// Diatonic chords of the natural minor scale, generated from the scale
+// degrees (i: 0, ii°: 2, III: 3, iv: 5, v: 7, VI: 8, VII: 10) and written
+// with the names that exist on the circle — sharps on the sharp side, flats
+// on the flat side. Diminished and major chords (ii°, III, VI, VII) sit on
+// major sectors, like 'B' in Am.
 const MINOR_DATA = {
-    'C':  { i:'Am',  'ii°':'B',  III:'C',  iv:'Dm',  v:'Em',  VI:'F',  VII:'G'  },
-    'G':  { i:'Em',  'ii°':'F#', III:'G',  iv:'Am',  v:'Bm',  VI:'C',  VII:'D'  },
-    'D':  { i:'Bm',  'ii°':'C#', III:'D',  iv:'Em',  v:'F#m', VI:'G',  VII:'A'  },
-    'A':  { i:'F#m', 'ii°':'G#', III:'A',  iv:'Bm',  v:'C#m', VI:'D',  VII:'E'  },
-    'E':  { i:'C#m', 'ii°':'D#', III:'E',  iv:'F#m', v:'G#m', VI:'A',  VII:'B'  },
-    'B':  { i:'G#m', 'ii°':'A#', III:'B',  iv:'C#m', v:'Ebm', VI:'E',  VII:'F#' },
-    'F#': { i:'Ebm', 'ii°':'F',  III:'F#', iv:'F#m', v:'Bbm', VI:'B',  VII:'C#' },
-    'C#': { i:'Bbm', 'ii°':'C',  III:'C#', iv:'Ebm', v:'Fm',  VI:'G#', VII:'A#' },
-    'G#': { i:'Fm',  'ii°':'G',  III:'G#', iv:'Bbm', v:'Cm',  VI:'C#', VII:'D#' },
-    'D#': { i:'Cm',  'ii°':'D',  III:'D#', iv:'Fm',  v:'Gm',  VI:'G#', VII:'A#' },
-    'A#': { i:'Gm',  'ii°':'A',  III:'A#', iv:'Cm',  v:'Dm',  VI:'D#', VII:'F'  },
-    'F':  { i:'Dm',  'ii°':'E',  III:'F',  iv:'Gm',  v:'Am',  VI:'A#', VII:'C'  },
+    'C':  { i:'Am',  'ii°':'B',   III:'C',   iv:'Dm',  v:'Em',  VI:'F',  VII:'G'   },
+    'G':  { i:'Em',  'ii°':'F#',  III:'G',   iv:'Am',  v:'Bm',  VI:'C',  VII:'D'   },
+    'D':  { i:'Bm',  'ii°':'C#',  III:'D',   iv:'Em',  v:'F#m', VI:'G',  VII:'A'   },
+    'A':  { i:'F#m', 'ii°':'G#',  III:'A',   iv:'Bm',  v:'C#m', VI:'D',  VII:'E'   },
+    'E':  { i:'C#m', 'ii°':'D#',  III:'E',   iv:'F#m', v:'G#m', VI:'A',  VII:'B'   },
+    'B':  { i:'G#m', 'ii°':'A#',  III:'B',   iv:'C#m', v:'Ebm', VI:'E',  VII:'F#'  },
+    'F#': { i:'Ebm', 'ii°':'F',   III:'F#',  iv:'G#m', v:'Bbm', VI:'B',  VII:'C#'  },
+    'C#': { i:'Bbm', 'ii°':'C',   III:'C#',  iv:'Ebm', v:'Fm',  VI:'F#', VII:'G#'  },
+    'G#': { i:'Fm',  'ii°':'G',   III:'G#',  iv:'Bbm', v:'Cm',  VI:'C#', VII:'D#'  },
+    'D#': { i:'Cm',  'ii°':'D',   III:'D#',  iv:'Fm',  v:'Gm',  VI:'G#', VII:'A#'  },
+    'A#': { i:'Gm',  'ii°':'A',   III:'A#',  iv:'Cm',  v:'Dm',  VI:'D#', VII:'F'   },
+    'F':  { i:'Dm',  'ii°':'E',   III:'F',   iv:'Gm',  v:'Am',  VI:'A#', VII:'C'   },
 };
 const MINOR_TO_MAJOR = { 'Am':'C','Em':'G','Bm':'D','F#m':'A','C#m':'E','G#m':'B','Ebm':'F#','Bbm':'C#','Fm':'G#','Cm':'D#','Gm':'A#','Dm':'F' };
 const ALTS = { 'B':'Cb','F#':'Gb','C#':'Db','G#':'Ab','D#':'Eb','A#':'Bb' };
